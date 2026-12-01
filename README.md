@@ -15,18 +15,18 @@ An end-to-end big-data pipeline that scores the creditworthiness of **underbanke
 ```
                      ┌──────────────────── Docker Compose ─────────────────────┐
  generate_data.py    │  HDFS NameNode + DataNode        Spark 3.5 master + worker │
- (synthetic CSV) ───►│  /data/raw  ──────────────────►  PySpark ETL              │
+ (synthetic CSV) ───>│  /data/raw  ──────────────────>  PySpark ETL              │
                      │                                   - clean & validate       │
-                     │  /data/processed ◄─────────────   - engineer features      │
+                     │  /data/processed <─────────────   - engineer features      │
                      │  (Parquet / CSV)                  - aggregate segments     │
                      └──────────────┬────────────────────────────────────────────┘
                                     │ warehouse copy (S3-style layout)
-                                    ▼
+                                    v
                     train_model.py: Logistic Regression / Random Forest / XGBoost
                     (best by F1, saved with joblib)
                                     │
                     ┌───────────────┴────────────────┐
-                    ▼                                ▼
+                    v                                v
           FastAPI  /predict  /spark/run       Streamlit dashboard
           (SQLite audit log of predictions)   (scoring, batch CSV, insights,
                                                Spark DAG + HDFS page)

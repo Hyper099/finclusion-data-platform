@@ -15,9 +15,13 @@ from utils.config import LOG_DIR
 DAG_LOG_PATH = LOG_DIR / "dag_hdfs_output.txt"
 
 st.set_page_config(page_title="Spark DAG and HDFS", layout="wide")
+
+with st.sidebar:
+    st.page_link("app.py", label="Overview")
+    st.page_link("pages/1_DAG_and_HDFS.py", label="Spark DAG and HDFS")
 st.title("Spark DAG and HDFS Inspection")
 
-st.link_button("Open HDFS Dashboard", "http://127.0.0.1:9870")
+st.caption("Captured output of a Spark job run against the HDFS cluster. When the Docker Compose stack runs locally, the HDFS NameNode UI is at http://localhost:9870 and the Spark UI at http://localhost:8080.")
 
 st.subheader("HDFS-backed DAG Output")
 

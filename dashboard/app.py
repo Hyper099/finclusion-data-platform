@@ -43,35 +43,14 @@ def score(payload: dict) -> dict:
         return response.json()
     return local_service().predict(payload)
 
-st.set_page_config(page_title="FinClusion | Credit Scoring Data Platform", page_icon="📊", layout="wide")
-st.markdown(
-        """
-        <style>
-            @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
-            html, body, [class*="css"]  {
-                font-family: 'Manrope', sans-serif;
-            }
-            .top-card {
-                border: 1px solid #d9e2ec;
-                border-radius: 16px;
-                padding: 1rem 1.25rem;
-                background: linear-gradient(145deg, #f7fbff, #ffffff);
-            }
-            .section-card {
-                border: 1px solid #e8eef5;
-                border-radius: 14px;
-                padding: 1rem;
-                background: #ffffff;
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
-)
+st.set_page_config(page_title="FinClusion | Credit Scoring Data Platform", layout="wide")
 
-st.markdown('<div class="top-card">', unsafe_allow_html=True)
+with st.sidebar:
+    st.page_link("app.py", label="Overview")
+    st.page_link("pages/1_DAG_and_HDFS.py", label="Spark DAG and HDFS")
+
 st.title("FinClusion: Alternative Credit Scoring")
 st.caption("Credit-risk scoring for underbanked users from UPI, bill-payment and savings behaviour, built on a PySpark + HDFS pipeline")
-st.markdown('</div>', unsafe_allow_html=True)
 
 API_ONLINE = api_online()
 
@@ -83,21 +62,18 @@ if API_ONLINE:
         st.link_button("Open HDFS Dashboard", "http://127.0.0.1:9870")
     with nav3:
         st.link_button("Open Spark Cluster UI", "http://localhost:8080")
-    st.markdown("<div class=\"section-card\">", unsafe_allow_html=True)
     render_spark_panel()
-    st.markdown("</div>", unsafe_allow_html=True)
 else:
     st.info(
         "Hosted demo: scoring runs in-process on the model trained from the Spark ETL output. "
         "The HDFS + Spark cluster, the FastAPI service and live Spark job runs are part of the "
         "Docker Compose stack (see the README). A captured Spark DAG run is on the "
-        "**DAG and HDFS** page in the sidebar."
+        "**Spark DAG and HDFS** page in the sidebar."
     )
 
 left, right = st.columns([1, 1], gap="large")
 
 with left:
-    st.markdown("<div class=\"section-card\">", unsafe_allow_html=True)
     st.subheader("Single User Scoring")
     monthly_upi_transactions = st.number_input("Monthly UPI Transactions", min_value=0, value=12)
     avg_transaction_amount = st.number_input("Average Transaction Amount", min_value=0.0, value=900.0)
@@ -137,10 +113,8 @@ with left:
             st.write(f"Repayment Probability: {result['probability_of_repayment']}")
         except Exception as ex:
             st.error(f"Scoring failed: {ex}")
-    st.markdown("</div>", unsafe_allow_html=True)
 
 with right:
-    st.markdown("<div class=\"section-card\">", unsafe_allow_html=True)
     st.subheader("Batch Upload Scoring")
     uploaded_file = st.file_uploader("Upload CSV for scoring", type=["csv"])
     if uploaded_file:
@@ -164,7 +138,6 @@ with right:
                 file_name="scored_customers.csv",
                 mime="text/csv",
             )
-    st.markdown("</div>", unsafe_allow_html=True)
 
 st.subheader("Portfolio Insights")
 
