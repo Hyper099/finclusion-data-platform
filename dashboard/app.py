@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,11 +15,35 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from dashboard.components.spark_panel import render_spark_panel
-from utils.config import METRICS_PATH, PROCESSED_DATA_PATH
+from utils.config import METRICS_PATH, TRAINING_DATA_PATH
 
-API_URL = "http://127.0.0.1:8000/predict"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/predict")
 
-st.set_page_config(page_title="Financial Inclusion Analytics", layout="wide")
+
+@st.cache_data(ttl=60)
+def api_online() -> bool:
+    """True when the FastAPI service (local Docker stack) is reachable."""
+    try:
+        return requests.get(API_URL.rsplit("/predict", 1)[0] + "/health", timeout=1).ok
+    except requests.RequestException:
+        return False
+
+
+@st.cache_resource
+def local_service():
+    from models.predict import CreditScoringService
+    return CreditScoringService()
+
+
+def score(payload: dict) -> dict:
+    """Score through the FastAPI service when it runs, otherwise in-process (hosted demo)."""
+    if API_ONLINE:
+        response = requests.post(API_URL, json=payload, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    return local_service().predict(payload)
+
+st.set_page_config(page_title="FinClusion | Credit Scoring Data Platform", page_icon="📊", layout="wide")
 st.markdown(
         """
         <style>
@@ -44,21 +69,30 @@ st.markdown(
 )
 
 st.markdown('<div class="top-card">', unsafe_allow_html=True)
-st.title("Smart Financial Inclusion Analytics")
-st.caption("Alternative credit scoring with live Spark pipeline observability")
+st.title("FinClusion: Alternative Credit Scoring")
+st.caption("Credit-risk scoring for underbanked users from UPI, bill-payment and savings behaviour, built on a PySpark + HDFS pipeline")
 st.markdown('</div>', unsafe_allow_html=True)
 
-nav1, nav2, nav3 = st.columns(3)
-with nav1:
-    st.page_link("pages/1_DAG_and_HDFS.py", label="Open Spark DAG Page")
-with nav2:
-    st.link_button("Open HDFS Dashboard", "http://127.0.0.1:9870")
-with nav3:
-    st.link_button("Open Spark Cluster UI", "http://localhost:8080")
+API_ONLINE = api_online()
 
-st.markdown("<div class=\"section-card\">", unsafe_allow_html=True)
-render_spark_panel()
-st.markdown("</div>", unsafe_allow_html=True)
+if API_ONLINE:
+    nav1, nav2, nav3 = st.columns(3)
+    with nav1:
+        st.page_link("pages/1_DAG_and_HDFS.py", label="Open Spark DAG Page")
+    with nav2:
+        st.link_button("Open HDFS Dashboard", "http://127.0.0.1:9870")
+    with nav3:
+        st.link_button("Open Spark Cluster UI", "http://localhost:8080")
+    st.markdown("<div class=\"section-card\">", unsafe_allow_html=True)
+    render_spark_panel()
+    st.markdown("</div>", unsafe_allow_html=True)
+else:
+    st.info(
+        "Hosted demo: scoring runs in-process on the model trained from the Spark ETL output. "
+        "The HDFS + Spark cluster, the FastAPI service and live Spark job runs are part of the "
+        "Docker Compose stack (see the README). A captured Spark DAG run is on the "
+        "**DAG and HDFS** page in the sidebar."
+    )
 
 left, right = st.columns([1, 1], gap="large")
 
@@ -96,15 +130,13 @@ with left:
         }
 
         try:
-            response = requests.post(API_URL, json=payload, timeout=5)
-            response.raise_for_status()
-            result = response.json()
+            result = score(payload)
             st.success("Prediction completed")
             st.metric("Risk Score", result["risk_score"])
             st.write(f"Risk Category: **{result['risk_category']}**")
             st.write(f"Repayment Probability: {result['probability_of_repayment']}")
         except Exception as ex:
-            st.error(f"API call failed: {ex}")
+            st.error(f"Scoring failed: {ex}")
     st.markdown("</div>", unsafe_allow_html=True)
 
 with right:
@@ -119,9 +151,7 @@ with right:
         for _, row in batch_df.iterrows():
             payload = row.to_dict()
             try:
-                response = requests.post(API_URL, json=payload, timeout=5)
-                if response.ok:
-                    scored.append({**payload, **response.json()})
+                scored.append({**payload, **score(payload)})
             except Exception:
                 continue
 
@@ -138,20 +168,15 @@ with right:
 
 st.subheader("Portfolio Insights")
 
-if PROCESSED_DATA_PATH.exists():
-    df = pd.read_csv(PROCESSED_DATA_PATH)
+if TRAINING_DATA_PATH.exists():
+    df = pd.read_csv(TRAINING_DATA_PATH)
     if METRICS_PATH.exists():
         with open(METRICS_PATH, "r", encoding="utf-8") as f:
             metrics = json.load(f)
         st.write("Model Summary", metrics)
 
-    # Approximate risk score for visualization from heuristic repayment signal.
-    score = (
-        (0.035 * df["monthly_upi_transactions"] + 0.00001 * df["income"])
-        + (1.35 * df["bill_payment_timeliness"] + 1.1 * df["savings_ratio"])
-        - (0.85 * df["spending_ratio"] + 0.04 * df["payment_delay_days"])
-    )
-    df["risk_score"] = (1 / (1 + pow(2.718281828, -(score - 1.8)))) * 100
+    # Risk score = model's repayment probability x 100 (same as the scoring API).
+    df["risk_score"] = (local_service().model.predict_proba(df)[:, 1] * 100).round(1)
 
     c1, c2, c3 = st.columns(3)
 
