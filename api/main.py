@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from api.schemas import (PredictionRequest, PredictionResponse,
                          SparkRunRequest, SparkRunResponse,
                          SparkStatusResponse)
-from models.predict import CreditScoringService
+from models.predict import CreditScoringService, add_derived_features
 from spark_jobs.runtime import get_spark_job_status, start_spark_job
 from utils.db import init_db, log_prediction
 from utils.logger import get_logger
@@ -29,16 +29,7 @@ def health() -> dict:
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict(request: PredictionRequest) -> PredictionResponse:
-    payload = request.model_dump()
-
-    payload["digital_activity_score"] = (
-        payload["monthly_upi_transactions"] * payload["avg_transaction_amount"] / 1000.0
-    )
-    payload["financial_discipline_score"] = (
-        payload["bill_payment_timeliness"] + payload["savings_ratio"]
-    ) / 2.0
-    payload["is_underbanked"] = 1 if payload["monthly_upi_transactions"] < 8 else 0
-
+    payload = add_derived_features(request.model_dump())
     result = service.predict(payload)
     log_prediction(payload, result)
     logger.info("Prediction completed with risk category: %s", result["risk_category"])
