@@ -6,7 +6,12 @@ __pycache__/
 venv/
 .env
 logs/*.log
-models/artifacts/*.joblib
+# Trained model artefacts are committed so the hosted demo can load them
+# models/artifacts/*.joblib
 storage/*.db
 data/processed/*.csv
 data/raw/financial_inclusion_data.csv
+
+# Local tooling
+.claude/
+.pytest_cache/

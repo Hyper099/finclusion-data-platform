@@ -15,6 +15,10 @@ MODEL_PATH = MODELS_DIR / "best_model.joblib"
 PREPROCESSOR_PATH = MODELS_DIR / "preprocessor.joblib"
 METRICS_PATH = MODELS_DIR / "metrics.json"
 
+# Training / dashboard input: the fresh Spark output if present (it is git-ignored),
+# otherwise the warehouse copy of the same Spark output that ships with the repo.
+TRAINING_DATA_PATH = PROCESSED_DATA_PATH if PROCESSED_DATA_PATH.exists() else S3_PROCESSED_PATH
+
 DB_PATH = BASE_DIR / "storage" / "financial_inclusion.db"
 LOG_DIR = BASE_DIR / "logs"
 

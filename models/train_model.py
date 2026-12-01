@@ -17,7 +17,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from xgboost import XGBClassifier
 
 from utils.config import (METRICS_PATH, MODEL_PATH, MODELS_DIR,
-                          PREPROCESSOR_PATH, PROCESSED_DATA_PATH)
+                          PREPROCESSOR_PATH, PROCESSED_DATA_PATH, TRAINING_DATA_PATH)
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -43,7 +43,7 @@ FEATURE_COLUMNS = [
 TARGET_COLUMN = "loan_repaid"
 
 
-def load_data(path: Path = PROCESSED_DATA_PATH) -> Tuple[pd.DataFrame, pd.Series]:
+def load_data(path: Path = TRAINING_DATA_PATH) -> Tuple[pd.DataFrame, pd.Series]:
     df = pd.read_csv(path)
     X = cast(pd.DataFrame, df.loc[:, FEATURE_COLUMNS])
     y = cast(pd.Series, df.loc[:, TARGET_COLUMN])
