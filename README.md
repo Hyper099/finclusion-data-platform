@@ -2,7 +2,7 @@
 
 An end-to-end big-data pipeline that scores the creditworthiness of **underbanked users** from alternative data (UPI activity, bill-payment timeliness, mobile recharges, savings and spending behaviour) instead of a credit history.
 
-**Live demo:** _link added after deployment_ (Streamlit: single and batch scoring, portfolio insights, captured Spark DAG run)
+**Live demo:** https://jayneel-finclusion.streamlit.app (single and batch scoring, portfolio insights, captured Spark DAG run)
 
 [![CI](https://github.com/Hyper099/finclusion-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Hyper099/finclusion-data-platform/actions/workflows/ci.yml)
 
