@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 from typing import Tuple
 
 import numpy as np
@@ -141,9 +142,29 @@ def generate_dataset(num_rows: int = 5000, seed: int = 42) -> pd.DataFrame:
     return df
 
 
+def corrupt_rows(df: pd.DataFrame, fraction: float, seed: int = 7) -> pd.DataFrame:
+    """Break a share of rows the way a faulty upstream export would (for quality-gate tests)."""
+    rng = np.random.default_rng(seed)
+    df = df.copy()
+    df["avg_transaction_amount"] = df["avg_transaction_amount"].astype(object)
+    faults = [
+        ("age", -5),
+        ("location_type", "unknown"),
+        ("bill_payment_timeliness", 1.7),
+        ("savings_ratio", -0.3),
+        ("loan_repaid", 2),
+        ("avg_transaction_amount", "n/a"),
+    ]
+    idx = rng.choice(df.index, size=int(round(fraction * len(df))), replace=False)
+    for i, row in enumerate(idx):
+        column, value = faults[i % len(faults)]
+        df.at[row, column] = value
+    return df
+
+
 def save_dataset(df: pd.DataFrame, output_path: str | None = None) -> Tuple[str, int]:
     path = RAW_DATA_PATH if output_path is None else output_path
-    RAW_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False)
     return str(path), len(df)
 
@@ -152,10 +173,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate synthetic financial inclusion dataset")
     parser.add_argument("--rows", type=int, default=5000, help="Number of rows")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--output", type=str, default=None, help="CSV path (default: data/raw/)")
+    parser.add_argument("--corrupt", type=float, default=0.0, help="share of rows to break, e.g. 0.05")
     args = parser.parse_args()
 
     df = generate_dataset(num_rows=args.rows, seed=args.seed)
-    path, count = save_dataset(df)
+    if args.corrupt:
+        df = corrupt_rows(df, args.corrupt)
+    path, count = save_dataset(df, args.output)
     logger.info("Synthetic dataset generated at %s with %d rows", path, count)
 
 

@@ -9,7 +9,6 @@ def main() -> None:
     spark = (
         SparkSession.builder
         .appName("DAGInspectionHDFS")
-        .master("local[*]")
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.hadoop.fs.defaultFS", "hdfs://namenode:8020")
         .getOrCreate()

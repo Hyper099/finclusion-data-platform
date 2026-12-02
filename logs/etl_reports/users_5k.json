@@ -1,0 +1,28 @@
+{
+  "run_at": "2026-12-02T03:36:18Z",
+  "input": "hdfs://namenode:8020/data/raw/bench/users_5k.csv",
+  "output": "hdfs://namenode:8020/data/warehouse/users_5k",
+  "rows_in": 5000,
+  "rows_valid": 5000,
+  "rows_quarantined": 0,
+  "invalid_share": 0.0,
+  "max_invalid": 0.01,
+  "failed_rule_counts": {},
+  "status": "succeeded",
+  "median_income_imputed": 39284.65,
+  "timings_s": {
+    "read": 11.94,
+    "validate": 2.4,
+    "features": 0.67,
+    "write": 0.98
+  },
+  "total_s": 16.0,
+  "master": "spark://fi-spark:7077",
+  "executors": 2,
+  "default_parallelism": 4,
+  "exit_code": 0,
+  "submit_wall_s": 21.1,
+  "csv_mb": 0.3,
+  "warehouse_mb": 0.2,
+  "expected": "succeeded"
+}

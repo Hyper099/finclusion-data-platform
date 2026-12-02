@@ -5,7 +5,6 @@ def main() -> None:
     spark = (
         SparkSession.builder
         .appName("FSCheckHDFS")
-        .master("local[*]")
         .config("spark.hadoop.fs.defaultFS", "hdfs://namenode:8020")
         .getOrCreate()
     )

@@ -1,0 +1,33 @@
+{
+  "run_at": "2026-12-02T03:38:44Z",
+  "input": "hdfs://namenode:8020/data/raw/bench/bad_feed_1m.csv",
+  "output": "hdfs://namenode:8020/data/warehouse/bad_feed_1m",
+  "rows_in": 1000000,
+  "rows_valid": 980000,
+  "rows_quarantined": 20000,
+  "invalid_share": 0.02,
+  "max_invalid": 0.01,
+  "failed_rule_counts": {
+    "age_18_to_100": 3334,
+    "location_known": 3334,
+    "transaction_amount_positive": 3333,
+    "bill_timeliness_0_to_1": 3333,
+    "savings_ratio_0_to_1": 3333,
+    "label_is_0_or_1": 3333
+  },
+  "status": "failed",
+  "reason": "2.00% of rows failed quality checks (limit 1.00%); nothing written to the warehouse",
+  "timings_s": {
+    "read": 15.51,
+    "validate": 4.39
+  },
+  "total_s": 19.92,
+  "master": "spark://fi-spark:7077",
+  "executors": 2,
+  "default_parallelism": 4,
+  "exit_code": 1,
+  "submit_wall_s": 25.0,
+  "csv_mb": 61.8,
+  "warehouse_mb": 0.0,
+  "expected": "failed"
+}

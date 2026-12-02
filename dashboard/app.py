@@ -47,7 +47,7 @@ st.set_page_config(page_title="FinClusion | Credit Scoring Data Platform", layou
 
 with st.sidebar:
     st.page_link("app.py", label="Overview")
-    st.page_link("pages/1_DAG_and_HDFS.py", label="Spark DAG and HDFS")
+    st.page_link("pages/1_DAG_and_HDFS.py", label="Spark cluster and HDFS")
 
 st.title("FinClusion: Alternative Credit Scoring")
 st.caption("Credit-risk scoring for underbanked users from UPI, bill-payment and savings behaviour, built on a PySpark + HDFS pipeline")
@@ -57,7 +57,7 @@ API_ONLINE = api_online()
 if API_ONLINE:
     nav1, nav2, nav3 = st.columns(3)
     with nav1:
-        st.page_link("pages/1_DAG_and_HDFS.py", label="Open Spark DAG Page")
+        st.page_link("pages/1_DAG_and_HDFS.py", label="Open the Spark cluster page")
     with nav2:
         st.link_button("Open HDFS Dashboard", "http://127.0.0.1:9870")
     with nav3:
@@ -67,8 +67,8 @@ else:
     st.info(
         "Hosted demo: scoring runs in-process on the model trained from the Spark ETL output. "
         "The HDFS + Spark cluster, the FastAPI service and live Spark job runs are part of the "
-        "Docker Compose stack (see the README). A captured Spark DAG run is on the "
-        "**Spark DAG and HDFS** page in the sidebar."
+        "Docker Compose stack (see the README). Cluster ETL runs and a captured Spark DAG are on the "
+        "**Spark cluster and HDFS** page in the sidebar."
     )
 
 left, right = st.columns([1, 1], gap="large")
